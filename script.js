@@ -74,6 +74,7 @@ function setPose(id) {
   document.querySelectorAll(".pose-btn").forEach(b => {
     b.classList.toggle("active", parseInt(b.dataset.pose, 10) === id);
   });
+  if (navigator.vibrate) navigator.vibrate(30);
 }
 
 function updateTransitions() {
@@ -94,3 +95,42 @@ document.addEventListener("keydown", (e) => {
     menu.classList.remove("hidden");
   }
 });
+
+// ---------- SWIPE (мобильный) ----------
+let touchStartX = 0;
+let touchStartY = 0;
+
+game.addEventListener("touchstart", (e) => {
+  touchStartX = e.changedTouches[0].screenX;
+  touchStartY = e.changedTouches[0].screenY;
+}, { passive: true });
+
+game.addEventListener("touchend", (e) => {
+  const dx = e.changedTouches[0].screenX - touchStartX;
+  const dy = e.changedTouches[0].screenY - touchStartY;
+
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) {
+    if (dx < 0) {
+      // свайп влево → следующая поза
+      const next = currentPose >= 5 ? 1 : currentPose + 1;
+      setPose(next);
+    } else {
+      // свайп вправо → предыдущая поза
+      const prev = currentPose <= 1 ? 5 : currentPose - 1;
+      setPose(prev);
+    }
+  }
+}, { passive: true });
+
+// ---------- PREVENT ZOOM ON DOUBLE TAP ----------
+let lastTouchEnd = 0;
+document.addEventListener("touchend", (e) => {
+  const now = Date.now();
+  if (now - lastTouchEnd <= 300) {
+    e.preventDefault();
+  }
+  lastTouchEnd = now;
+}, { passive: false });
+
+// ---------- PREVENT CONTEXT MENU ----------
+document.addEventListener("contextmenu", (e) => e.preventDefault());
